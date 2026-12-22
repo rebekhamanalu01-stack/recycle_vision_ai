@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recycle Vision AI — Klasifikasi & Estimasi Nilai Plastik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Recycle Vision AI</h1>
+        <p class="subtitle">
+          Klasifikasi jenis plastik (PE, PET, PP, PS) &amp; estimasi nilai ekonomi — Prototipe TKT 3
+        </p>
+      </div>
+      <span id="modelStatus" class="badge badge-neutral">Memuat model...</span>
+    </header>
+
+    <section id="metricsBar" class="metrics-bar" aria-label="Metrik model"></section>
+
+    <main class="grid">
+      <section class="card">
+        <h2>1. Unggah Foto Plastik</h2>
+        <div class="upload-area">
+          <img id="previewImg" alt="Pratinjau foto sampah plastik" hidden />
+          <div id="previewPlaceholder" class="placeholder">
+            Pilih foto botol, gelas, atau wadah plastik satuan (JPG/PNG)
+          </div>
+          <canvas id="cropCanvas" width="224" height="224" hidden></canvas>
+        </div>
+
+        <div class="controls">
+          <input type="file" id="fileInput" accept="image/*" />
+          <div class="row">
+            <label for="weightInput">Perkiraan Berat (kg)</label>
+            <input type="number" id="weightInput" value="1" min="0.1" step="0.1" />
+          </div>
+          <button id="analyzeBtn" class="btn-primary" disabled>Analisis Sampah</button>
+        </div>
+      </section>
+
+      <section id="resultSection" class="card" hidden>
+        <h2>2. Hasil Analisis</h2>
+
+        <div class="result-head">
+          <div>
+            <span class="label-sm">Jenis Terdeteksi</span>
+            <div class="pred-main">
+              <strong id="predClass">—</strong>
+              <span id="predConfidence" class="confidence-pill">—</span>
+            </div>
+            <p id="predName" class="muted"></p>
+          </div>
+        </div>
+
+        <div id="confWarning" class="alert alert-warning" hidden></div>
+
+        <div id="probBars" class="prob-list"></div>
+
+        <hr class="divider" />
+
+        <div class="condition-box">
+          <div class="row">
+            <label for="condSelect">Kondisi Visual (Heuristik — Wajib Konfirmasi)</label>
+            <select id="condSelect">
+              <option value="CLEAN">Bersih &amp; Siap Daur Ulang (100%)</option>
+              <option value="DIRTY_LABELED">Kotor / Berlabel (70%)</option>
+              <option value="CONTAMINATED">Terkontaminasi Berat (25%)</option>
+            </select>
+          </div>
+          <p id="condDetails" class="muted small"></p>
+          <div id="condWarnings" class="alert alert-neutral" hidden></div>
+        </div>
+
+        <div class="valuation-box">
+          <span class="label-sm">Estimasi Nilai</span>
+          <div id="valueOutput" class="value-total">Rp0</div>
+          <p id="valueDetail" class="muted small"></p>
+          <p id="recAdvice" class="advice"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Catatan: Model <code>rv-tkt3-v1</code> berjalan lokal di browser menggunakan TensorFlow.js.
+        Estimasi nilai bersifat indikatif.
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
