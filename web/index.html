@@ -1,103 +1,68 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recycle Vision AI — Klasifikasi & Estimasi Nilai Plastik</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="./style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recycle Vision AI: Pilah dan catat plastik</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div>
-        <h1>Recycle Vision AI</h1>
-        <p class="subtitle">
-          Klasifikasi jenis plastik (PE, PET, PP, PS) &amp; estimasi nilai ekonomi — Prototipe TKT 3
-        </p>
+<header><div class="wrap bar"><strong>Recycle Vision AI</strong><span id="status" role="status">Memuat model…</span></div></header>
+<main class="wrap">
+  <h1>Foto, periksa, lalu catat setoran plastik</h1>
+  <p class="lead">Prototipe TKT 3 untuk PE, PET, PP, dan PS. Hasil AI adalah saran, keputusan akhir tetap di petugas.</p>
+  <div class="grid">
+    <section class="panel">
+      <h2>Foto benda</h2>
+      <div class="frame">
+        <canvas id="previewCanvas" width="224" height="224" hidden></canvas>
+        <p id="placeholder">Satu benda per foto, latar polos, cahaya cukup.</p>
       </div>
-      <span id="modelStatus" class="badge badge-neutral">Memuat model...</span>
-    </header>
+      <div class="actions">
+        <label class="btn">Ambil foto<input type="file" id="cameraInput" accept="image/*" capture="environment"></label>
+        <label class="btn">Pilih dari galeri<input type="file" id="fileInput" accept="image/*"></label>
+      </div>
+      <button id="analyzeBtn" class="btn primary" disabled>Analisis foto</button>
+      <p id="photoWarn" class="note warn" hidden></p>
+    </section>
 
-    <section id="metricsBar" class="metrics-bar" aria-label="Metrik model"></section>
-
-    <main class="grid">
-      <section class="card">
-        <h2>1. Unggah Foto Plastik</h2>
-        <div class="upload-area">
-          <img id="previewImg" alt="Pratinjau foto sampah plastik" hidden />
-          <div id="previewPlaceholder" class="placeholder">
-            Pilih foto botol, gelas, atau wadah plastik satuan (JPG/PNG)
-          </div>
-          <canvas id="cropCanvas" width="224" height="224" hidden></canvas>
+    <section class="panel slip">
+      <h2>Lembar hasil</h2>
+      <p id="empty" class="muted">Hasil muncul di sini setelah foto dianalisis.</p>
+      <div id="result" hidden>
+        <div class="verdict">
+          <div class="code" aria-hidden="true"><span id="resinCode">1</span></div>
+          <div><div id="predClass" class="big">PET</div><div id="predName" class="muted"></div></div>
+          <div id="predConf" class="conf"></div>
         </div>
-
-        <div class="controls">
-          <input type="file" id="fileInput" accept="image/*" />
-          <div class="row">
-            <label for="weightInput">Perkiraan Berat (kg)</label>
-            <input type="number" id="weightInput" value="1" min="0.1" step="0.1" />
-          </div>
-          <button id="analyzeBtn" class="btn-primary" disabled>Analisis Sampah</button>
-        </div>
-      </section>
-
-      <section id="resultSection" class="card" hidden>
-        <h2>2. Hasil Analisis</h2>
-
-        <div class="result-head">
-          <div>
-            <span class="label-sm">Jenis Terdeteksi</span>
-            <div class="pred-main">
-              <strong id="predClass">—</strong>
-              <span id="predConfidence" class="confidence-pill">—</span>
-            </div>
-            <p id="predName" class="muted"></p>
-          </div>
-        </div>
-
-        <div id="confWarning" class="alert alert-warning" hidden></div>
-
-        <div id="probBars" class="prob-list"></div>
-
-        <hr class="divider" />
-
-        <div class="condition-box">
-          <div class="row">
-            <label for="condSelect">Kondisi Visual (Heuristik — Wajib Konfirmasi)</label>
-            <select id="condSelect">
-              <option value="CLEAN">Bersih &amp; Siap Daur Ulang (100%)</option>
-              <option value="DIRTY_LABELED">Kotor / Berlabel (70%)</option>
-              <option value="CONTAMINATED">Terkontaminasi Berat (25%)</option>
-            </select>
-          </div>
-          <p id="condDetails" class="muted small"></p>
-          <div id="condWarnings" class="alert alert-neutral" hidden></div>
-        </div>
-
-        <div class="valuation-box">
-          <span class="label-sm">Estimasi Nilai</span>
-          <div id="valueOutput" class="value-total">Rp0</div>
-          <p id="valueDetail" class="muted small"></p>
-          <p id="recAdvice" class="advice"></p>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <p>
-        Catatan: Model <code>rv-tkt3-v1</code> berjalan lokal di browser menggunakan TensorFlow.js.
-        Estimasi nilai bersifat indikatif.
-      </p>
-    </footer>
+        <p id="confWarn" class="note warn" hidden>Model kurang yakin. Cek kode angka di bawah kemasan, lalu pilih jenisnya.</p>
+        <div id="probs"></div>
+        <label>Jenis plastik (koreksi bila salah)<select id="finalLabel"></select></label>
+        <label>Kondisi benda<select id="condSelect"></select></label>
+        <label>Berat (gram)<input type="number" id="weightInput" min="1" step="1" inputmode="numeric" placeholder="Timbang, misalnya 25"></label>
+        <div class="total"><span>Estimasi nilai</span><output id="value">–</output></div>
+        <p id="priceDetail" class="muted"></p>
+        <p class="sim">Harga referensi simulasi awal — perlu validasi mitra/bank sampah.</p>
+        <p id="advice" class="note"></p>
+        <button id="saveBtn" class="btn primary" disabled>Catat ke riwayat</button>
+      </div>
+    </section>
   </div>
 
-  <script type="module" src="./js/app.js"></script>
+  <section class="panel">
+    <div class="bar"><h2>Riwayat setoran</h2>
+      <div class="actions"><button id="exportBtn" class="btn">Unduh CSV</button><button id="clearBtn" class="btn">Hapus semua</button></div></div>
+    <p id="summary" class="muted"></p>
+    <div class="scroll"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Koreksi</th><th>Kondisi</th><th>Gram</th><th>Nilai</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <details class="panel"><summary>Hasil uji model dan keterbatasan</summary>
+    <p id="metrics" class="muted"></p>
+    <p class="muted">PE belum dibedakan HDPE/LDPE dan PVC belum dikenali. Benda di luar empat jenis tetap bisa ditebak sebagai salah satunya. Kondisi benda memakai aturan warna sederhana, bukan machine learning.</p>
+  </details>
+</main>
+<script type="module" src="./js/app.js"></script>
 </body>
 </html>
