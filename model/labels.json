@@ -1,0 +1,15 @@
+{
+  "modelVersion": "rv-tkt3-v1",
+  "inputSize": 224,
+  "inputRange": [
+    0,
+    255
+  ],
+  "classes": [
+    "PE",
+    "PET",
+    "PP",
+    "PS"
+  ],
+  "confidenceThreshold": 0.65
+}
