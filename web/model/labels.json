@@ -1,0 +1,15 @@
+{
+  "modelVersion": "rv-plastik-v2",
+  "inputSize": 224,
+  "inputRange": [
+    -1,
+    1
+  ],
+  "classes": [
+    "PE",
+    "PET",
+    "PP",
+    "PS"
+  ],
+  "confidenceThreshold": 0.65
+}

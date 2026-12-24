@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recycle Vision AI: Pilah dan catat plastik</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+</head>
+<body>
+<header><div class="wrap bar"><strong>Recycle Vision AI</strong><span id="status" role="status">Memuat model…</span></div></header>
+<main class="wrap">
+  <h1>Foto, periksa, lalu catat setoran plastik</h1>
+  <p class="lead">Prototipe TKT 3 — Deteksi lokal 4 kelompok (PE, PET, PP, PS) + verifikasi AI lanjutan untuk 6 kode resin (1 PET – 6 PS). Hasil AI adalah saran, keputusan akhir tetap di petugas.</p>
+  <div class="grid">
+    <section class="panel">
+      <h2>Foto benda</h2>
+      <div class="frame">
+        <canvas id="previewCanvas" width="224" height="224" hidden></canvas>
+        <p id="placeholder">Satu benda per foto, latar polos, cahaya cukup.</p>
+      </div>
+      <div class="actions">
+        <label class="btn">Ambil foto<input type="file" id="cameraInput" accept="image/*" capture="environment"></label>
+        <label class="btn">Pilih dari galeri<input type="file" id="fileInput" accept="image/*"></label>
+      </div>
+      <button id="analyzeBtn" class="btn primary" disabled>Analisis foto</button>
+      <p id="photoWarn" class="note warn" hidden></p>
+    </section>
+
+    <section class="panel slip">
+      <h2>Lembar hasil</h2>
+      <p id="empty" class="muted">Hasil muncul di sini setelah foto dianalisis.</p>
+      <div id="result" hidden>
+        <div class="verdict">
+          <div class="code" aria-hidden="true"><span id="resinCode">1</span></div>
+          <div>
+            <div class="verdict-top"><div id="predClass" class="big">PET</div><span id="sourceBadge" class="badge">Model lokal</span></div>
+            <div id="predName" class="muted"></div>
+          </div>
+          <div id="predConf" class="conf"></div>
+        </div>
+        <p id="confWarn" class="note warn" hidden>Model lokal kurang yakin. Gunakan AI Lanjutan atau cek kode angka di bawah kemasan.</p>
+        <button type="button" id="geminiBtn" class="btn ai" hidden>Verifikasi dengan AI Lanjutan (6 kode resin)</button>
+        <p id="geminiInfo" class="note ai" hidden></p>
+        <p class="probs-title muted">Skor awal model lokal (4 kelompok)</p>
+        <div id="probs"></div>
+        <label>Jenis plastik (koreksi bila salah)<select id="finalLabel"></select></label>
+        <label>Kondisi benda<select id="condSelect"></select></label>
+        <label>Berat (gram)<input type="number" id="weightInput" min="1" step="1" inputmode="numeric" placeholder="Timbang, misalnya 25"></label>
+        <div class="total"><span>Estimasi nilai</span><output id="value">–</output></div>
+        <p id="priceDetail" class="muted"></p>
+        <p class="sim">Harga referensi simulasi awal — perlu validasi mitra/bank sampah.</p>
+        <p id="advice" class="note"></p>
+        <button id="saveBtn" class="btn primary" disabled>Catat ke riwayat</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="bar"><h2>Riwayat setoran</h2>
+      <div class="actions"><button id="exportBtn" class="btn">Unduh CSV</button><button id="clearBtn" class="btn">Hapus semua</button></div></div>
+    <p id="summary" class="muted"></p>
+    <div class="scroll"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Sumber / Koreksi</th><th>Kondisi</th><th>Gram</th><th>Nilai</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <details class="panel"><summary>Hasil uji model dan keterbatasan</summary>
+    <p id="metrics" class="muted"></p>
+    <p class="muted">Sistem bekerja hybrid: model lokal (MobileNetV2 di browser) mengelompokkan 4 kategori (PE, PET, PP, PS) secara offline dengan normalisasi piksel [-1, 1]; saat ragu atau mendeteksi kelompok PE, petugas dapat memakai verifikasi AI lanjutan (Gemini API via serverless backend) untuk memisahkan ke 6 kode resin (1 PET, 2 HDPE, 3 PVC, 4 LDPE, 5 PP, 6 PS) dan membaca konteks label/kondisi. Benda plastik polos tanpa merek/kode tetap disarankan diperiksa kode angkanya secara manual.</p>
+  </details>
+</main>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
